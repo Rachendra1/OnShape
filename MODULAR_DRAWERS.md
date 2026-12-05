@@ -162,3 +162,14 @@ and **LoweredBentDivider** (`320b7d41515cdca3c53e698f`), assembly **Bethany's Dr
 (`8e9ea99c9e62ead6e63a9281`): 14 lowered pieces (Trevor: not the short 56). Socket ends checked
 identical to the straight Divider. Trevor merged claude-fixes into Main once mid-build; a second
 merge is needed for the lowered assembly's contents.
+
+## Snap fix (2026-12-05)
+Trevor spotted that the interior dividers and connectors had no snap (the little pin on the plug and
+the matching notch in the divider socket); border pieces had it. Cause: in **FittingSketchMale** the
+rollback bar sat at feature 4 of 6, so its *Snap* sketch and *Extrude 1* never ran (Onshape still
+reports them OK). Fixed on claude-fixes by moving the rollback bar to the end. Nothing else changed.
+- Everything interior derives from FittingSketchMale, so it all picked it up: Divider (and Bent,
+  Lowered, Lowered bent), Corner/T/X/Straight/StraightHalf connectors, the inward stem of the border
+  T, DoubleT and Step. Each plug gained 15 mm3 (the pin, dia 5.6 mm, 3.5 mm up, 3.6 mm long); each
+  interior divider lost 31 mm3 (two notches). Border dividers and corners unchanged.
+- Both print sets re-exported (20 files); sizes unchanged, volumes moved by exactly those amounts.

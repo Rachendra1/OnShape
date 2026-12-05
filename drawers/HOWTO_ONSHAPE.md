@@ -86,3 +86,9 @@ Sketch the layout on the 7 mm grid as **centre lines**, mark each junction (BL, 
 remember: **divider length = centre-to-centre distance − 14 mm**. Then either type the layout into
 `bethany_layout.py` (positions + which junctions connect) and run the two scripts, or build it with
 mates as in 2a.
+
+## When a feature "does nothing": check the rollback bar
+The rollback bar (the horizontal line in the feature list) hides everything below it, and those
+features still look fine. It's why the old Bend tab never made a part and why the interior plugs had
+no snap: in FittingSketchMale the bar sat above *Snap* and *Extrude 1*. After editing an early
+feature, drag the bar back to the bottom (or right-click → *Roll to end*).
