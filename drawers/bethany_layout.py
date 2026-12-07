@@ -19,14 +19,16 @@ WALL_OFFSET = 2.72 # border pieces: centreline to the drawer wall
 PLUG_BODY = 6.99   # connector body half-length, measured from STL
 
 # ---- rows (Y of the connector centre lines) --------------------------------
-# "original": as first drawn. "deeper" (2026-12-07): drawer measured 1 5/8" (41.275 mm) deeper.
-# Front = the 35B/28B wall (Y=0). Left/middle: front rows +1/4", back rows +1 3/8".
-# Right side (X 364..469): front two +1", back two +5/8". Middle band (rows 2 to 1) unchanged.
+# "original": as first drawn. "deeper" (2026-12-07): drawer about 1 5/8" deeper, kept on the 7 mm grid.
+# Front = the 35B/28B wall (Y=0). Left/middle: front rows +7, back rows +35.
+# Right side (X 364..469): front two +28, back two +14. Middle band (rows 2 to 1) unchanged.
 IN = 25.4
 LEVELS = {
     "original": {"row2_left": 210, "row1": 266, "step": 280, "row2_right": 210, "north": 448},
-    "deeper": {"row2_left": 210 + IN / 4, "row1": 266 + IN / 4, "step": 280 + IN / 4,
-               "row2_right": 210 + IN, "north": 448 + 1.625 * IN},
+    # Trevor's approximate inches rounded to the 7 mm grid: front-left +7, front-right +28,
+    # back-left +35, back-right +14 (both sides +42 in total, so the back wall stays straight).
+    "deeper": {"row2_left": 210 + 7, "row1": 266 + 7, "step": 280 + 7,
+               "row2_right": 210 + 28, "north": 448 + 42},
 }
 VERSION = "deeper"
 

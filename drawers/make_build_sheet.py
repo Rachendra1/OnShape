@@ -190,16 +190,16 @@ def draw_changes(pdf):
         d = CURRENT[(a, b)] - ORIGINAL[(a, b)]
         kind = "bent" if note.startswith("bent") else ("border" if border else "interior")
         groups.setdefault(round(d, 3), []).append((kind, ORIGINAL[(a, b)], CURRENT[(a, b)], a, b))
-    names = {6.35: 'Front rows, left and middle: +1/4"', 25.4: 'Front rows, right side: +1"',
-             34.925: 'Back rows, left and middle: +1 3/8"', 15.875: 'Back rows, right side: +5/8"',
-             -19.05: 'Knock-on: short piece between the right-front row and the step row: -3/4"'}
+    names = {7: 'Front rows, left and middle (about 1/4")', 28: 'Front rows, right side (about 1")',
+             35: 'Back rows, left and middle (about 1 3/8")', 14: 'Back rows, right side (about 5/8")',
+             -21: 'Knock-on: short piece between the right-front row and the step row'}
     fig = plt.figure(figsize=(11, 8.5))
     fig.text(0.05, 0.94, "What changed for the deeper drawer", fontsize=17, weight="bold", color=INK)
-    fig.text(0.05, 0.91, f"Drawer 1 5/8\" (41.275 mm) deeper. Frame outside was {num(469 + 2 * WALL)} x 453.44 mm, "
-             f"now {num(469 + 2 * WALL)} x {num(NORTH + 2 * WALL)} mm. Front = 35B / 28B wall. "
+    fig.text(0.05, 0.91, f"Drawer about 1 5/8\" deeper; changes kept on the 7 mm grid (+42 mm in total). Frame outside was {num(469 + 2 * WALL)} x 453.44 mm, "
+             f"now {num(469 + 2 * WALL)} x {num(NORTH + 2 * WALL)} mm.\nFront = 35B / 28B wall. "
              "Widths (left to right) do not change.", fontsize=9.5, color="#555555")
-    y = 0.85
-    order = [6.35, 25.4, 34.925, 15.875, -19.05]
+    y = 0.83
+    order = [7, 28, 35, 14, -21]
     for d in sorted(groups, key=lambda d: order.index(d) if d in order else 99):
         items = groups[d]
         fig.text(0.05, y, f"{names.get(d, '%+g mm' % d)}   ({d:+g} mm)", fontsize=11, weight="bold", color=INK)
@@ -223,10 +223,10 @@ def draw_changes(pdf):
              "of each new length.", fontsize=10, color=INK)
     long = [CURRENT[k] for k in CURRENT if CURRENT[k] > 256]
     if long:
-        L = max(long); half = (L - lay.NODE) / 2
+        L = max(long)
         fig.text(0.05, y - 0.09, f"Note: {num(L)}B is longer than the 256 mm limit on BorderDivider (your print bed). Either print it "
                  "diagonally on the bed, or split it with a", fontsize=10, color="#c0392b")
-        fig.text(0.05, y - 0.115, f"BorderStraightConnector into two {num(half)}B pieces (the connector takes up 14 mm). "
+        fig.text(0.05, y - 0.115, f"BorderStraightConnector into two pieces on the 7 mm grid, e.g. 119B + 126B (the connector takes up 14 mm). "
                  "Nothing is decided yet: tell me which you prefer.", fontsize=10, color="#c0392b")
     pdf.savefig(fig)
     plt.close(fig)
