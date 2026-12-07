@@ -25,17 +25,19 @@ p.add_argument("mesh")
 p.add_argument("--front", default="-y", help="direction the face looks in the source model")
 p.add_argument("--up", default="+z", help="direction of the top of the head in the source model")
 p.add_argument("--face_d", type=float, default=30.0, help="seal face diameter, mm")
-p.add_argument("--fill", type=float, default=0.80, help="skull height as a fraction of the area inside the border")
-p.add_argument("--keep", type=float, default=0.5, help="fraction of the skull's depth kept (0.5 = front half)")
-p.add_argument("--depth", type=float, default=5.0, help="deepest point of the cavity, mm")
-p.add_argument("--head_h", type=float, default=18.0)
+p.add_argument("--fill", type=float, default=0.95, help="skull height as a fraction of the area inside the border")
+p.add_argument("--keep", type=float, default=0.35, help="fraction of the skull's depth kept (0.5 = front half)")
+p.add_argument("--depth", type=float, default=7.0, help="deepest point of the cavity, mm")
+p.add_argument("--head_h", type=float, default=20.0)
 p.add_argument("--rim_w", type=float, default=1.6, help="raised rim in the wax, mm (0 for none)")
 p.add_argument("--rim_depth", type=float, default=1.2)
 p.add_argument("--pin_d", type=float, default=8.0)
-p.add_argument("--pin_depth", type=float, default=10.5)
+p.add_argument("--pin_depth", type=float, default=8.0)
 p.add_argument("--fit", type=float, default=0.25)
 p.add_argument("--res", type=float, default=0.06, help="grid spacing, mm")
 p.add_argument("--smooth", type=float, default=0.06, help="blur radius, mm (softens print-hostile spikes)")
+p.add_argument("--draft", type=float, default=7.0,
+               help="minimum wall taper in degrees from vertical (0 = off); eases wax release")
 p.add_argument("--out", default="build/relief")
 a = p.parse_args()
 os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
@@ -74,6 +76,23 @@ if a.smooth > 0:
 h *= a.depth / h.max()
 r = np.hypot(X, Y)
 h[r > inner_r + 0.6] = 0
+
+def add_draft(h, deg):
+    """Slope every wall at least `deg` from vertical: the relief becomes
+    k-Lipschitz (k = 1/tan(deg)) by widening each wall at its foot, so no
+    detail is cut away from the top of the relief."""
+    if deg <= 0: return h
+    k = 1 / np.tan(np.radians(deg))
+    rad = int(np.ceil(h.max() / k / a.res)) + 1
+    yy, xx = np.mgrid[-rad:rad + 1, -rad:rad + 1]
+    cone = -k * np.hypot(xx, yy) * a.res
+    return ndimage.grey_dilation(h, structure=cone)
+
+def steepest(h):
+    gy, gx = np.gradient(h, a.res); return np.degrees(np.arctan(1 / max(np.hypot(gx, gy).max(), 1e-9)))
+print(f"steepest wall before taper: {steepest(h):.1f} deg from vertical")
+h = add_draft(h, a.draft)
+print(f"steepest wall after taper:  {steepest(h):.1f} deg from vertical")
 np.save(a.out + "_height.npy", h)
 
 # rim + dotted ring, as cavities (raised in the wax)
@@ -81,6 +100,7 @@ rim = np.zeros_like(h)
 if a.rim_w > 0:
     ro = R0 - 0.4
     rim[(r <= ro) & (r >= ro - a.rim_w)] = a.rim_depth
+    rim = add_draft(rim, a.draft)
 wax_h = np.maximum(h, rim)                              # relief as seen in the wax
 
 # ---- build the head: cylinder ∩ height-field block, minus pin hole ----

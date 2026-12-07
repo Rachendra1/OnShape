@@ -3,14 +3,17 @@
 // Render a part with:  openscad -D 'part="head"' -o head.stl stamp.scad
 
 part = "assembly";      // "assembly", "head", "handle", "pin", "wax"
+head_stl = "";          // e.g. "build/skull_C_head.stl" to show the 3D skull head in the assembly
 
 /* ---------- main sizes (mm) ---------- */
 face_d      = 30;       // seal face diameter
-head_h      = 18;       // height of the round head
+head_h      = 20;       // height of the round head
 face_depth  = 1.2;      // engraving depth into the face
 rim_w       = 1.6;      // raised border ring width (in the wax)
 pin_d       = 8;        // joining pin
-pin_len     = 20;       // total pin length (10 in each part)
+head_pin   = 8;         // pin socket depth in the head
+handle_pin = 10;        // pin socket depth in the handle
+pin_len    = head_pin + handle_pin - 0.6;  // a little short so the joint closes fully
 fit         = 0.25;     // radial clearance for the pin holes
 
 $fn = 96;
@@ -44,7 +47,7 @@ function smooth(pts, n=6) = [
 module handle() {
   difference() {
     rotate_extrude() polygon(concat([[0,0]], smooth(handle_pts)));
-    translate([0,0,-0.01]) cylinder(d=pin_d+2*fit, h=pin_len/2+0.5);
+    translate([0,0,-0.01]) cylinder(d=pin_d+2*fit, h=handle_pin);
   }
 }
 
@@ -97,7 +100,7 @@ module head() {
     translate([0,0,head_h-face_depth]) linear_extrude(face_depth+0.1)
       mirror([1,0]) { design(); border(); }
     // pin hole in the back
-    translate([0,0,-0.01]) cylinder(d=pin_d+2*fit, h=pin_len/2+0.5);
+    translate([0,0,-0.01]) cylinder(d=pin_d+2*fit, h=head_pin);
   }
 }
 
@@ -109,7 +112,11 @@ module black_bands() {
   for (b=[[-1,62.4],[66.3,80.8],[86.1,100]]) translate([0,0,b[0]]) cylinder(r=20, h=b[1]-b[0]);
 }
 
-module pin() { cylinder(d=pin_d, h=pin_len, $fn=48); }
+module pin() {   // small chamfers so it starts easily into the sockets
+  cylinder(d1=pin_d-1, d2=pin_d, h=0.5, $fn=48);
+  translate([0,0,0.5]) cylinder(d=pin_d, h=pin_len-1, $fn=48);
+  translate([0,0,pin_len-0.5]) cylinder(d1=pin_d, d2=pin_d-1, h=0.5, $fn=48);
+}
 
 // Approximate wax impression, for previewing the design.
 module wax() {
@@ -126,7 +133,8 @@ else if (part=="wax") wax();
 else if (part=="design2d") { design(); border(); }
 else {
   // face down, as it is used
-  color("goldenrod") translate([0,0,head_h]) mirror([0,0,1]) head();
+  color("goldenrod") translate([0,0,head_h]) mirror([0,0,1])
+    if (head_stl != "") import(head_stl); else head();
   translate([0,0,head_h]) {
     color([0.1,0.1,0.1]) render() intersection() { handle(); black_bands(); }
     color("goldenrod")   render() intersection() { handle(); ring_bands(); }
