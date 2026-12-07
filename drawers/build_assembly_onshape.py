@@ -28,7 +28,7 @@ LOWERED = "c1f1572e606b46cb67d4e318"        # LoweredDivider (DividerLength 56..
 LOWERED_BENT = "320b7d41515cdca3c53e698f"   # LoweredBentDivider
 LOWERED_MIN = 150  # only the long silverware dividers (Trevor: keep the short 56 full height)
 
-W, D = 469, 448   # far walls' connector-centre lines
+W, D = 469, lay.N["NW"][1]   # far walls' connector-centre lines (back wall moves with the layout)
 
 
 def only_part(eid):

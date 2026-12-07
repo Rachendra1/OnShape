@@ -18,32 +18,45 @@ MIN_DIVIDER = 21   # plugs go 9.3 mm into each end, so ~19 mm is the floor
 WALL_OFFSET = 2.72 # border pieces: centreline to the drawer wall
 PLUG_BODY = 6.99   # connector body half-length, measured from STL
 
-# ---- connectors: name -> (x, y, kind) ------------------------------------
-N = {}
-def node(name, x, y, kind): N[name] = (x, y, kind)
+# ---- rows (Y of the connector centre lines) --------------------------------
+# "original": as first drawn. "deeper" (2026-12-07): drawer measured 1 5/8" (41.275 mm) deeper.
+# Front = the 35B/28B wall (Y=0). Left/middle: front rows +1/4", back rows +1 3/8".
+# Right side (X 364..469): front two +1", back two +5/8". Middle band (rows 2 to 1) unchanged.
+IN = 25.4
+LEVELS = {
+    "original": {"row2_left": 210, "row1": 266, "step": 280, "row2_right": 210, "north": 448},
+    "deeper": {"row2_left": 210 + IN / 4, "row1": 266 + IN / 4, "step": 280 + IN / 4,
+               "row2_right": 210 + IN, "north": 448 + 1.625 * IN},
+}
+VERSION = "deeper"
 
-# corners
-node("SW", 0, 0, "BL"); node("SE", 469, 0, "BL")
-node("NW", 0, 448, "BL"); node("NE", 469, 448, "BL")
-# south wall border-Ts
-for i, x in enumerate([49, 91, 133, 182, 231, 287, 364, 413], 1):
-    node(f"S{i}", x, 0, "BT")
-# north wall border-Ts
-for i, x in enumerate([140, 196, 252, 308, 364, 427], 1):
-    node(f"N{i}", x, 448, "BT")
-node("W1", 0, 266, "BT")
-node("E1", 469, 210, "BT")
-# row 1 (y=266) and row 2 (y=210)
-for x in [49, 140, 196, 252]: node(f"R1_{x}", x, 266, "T")
-for x in [49, 91, 133, 182, 238, 287]: node(f"R2_{x}", x, 210, "T")
-node("R2_364", 364, 210, "T")
-node("Y280_364", 364, 280, "T")
-# the three spots that need special parts
-node("STEP_T1", 287, 266, "T*")   # T / L / T step cluster
-node("STEP_L", 287, 280, "L*")
-node("STEP_T2", 308, 280, "T*")
-node("TT_a", 413, 210, "T*")      # "TT": two Ts back to back
-node("TT_b", 427, 210, "T*")
+
+def build_nodes(version):
+    L = LEVELS[version]
+    n = {}
+    def node(name, x, y, kind): n[name] = (x, y, kind)
+    node("SW", 0, 0, "BL"); node("SE", 469, 0, "BL")
+    node("NW", 0, L["north"], "BL"); node("NE", 469, L["north"], "BL")
+    for i, x in enumerate([49, 91, 133, 182, 231, 287, 364, 413], 1):
+        node(f"S{i}", x, 0, "BT")                       # south (front) wall border-Ts
+    for i, x in enumerate([140, 196, 252, 308, 364, 427], 1):
+        node(f"N{i}", x, L["north"], "BT")              # north (back) wall border-Ts
+    node("W1", 0, L["row1"], "BT")
+    node("E1", 469, L["row2_right"], "BT")
+    for x in [49, 140, 196, 252]: node(f"R1_{x}", x, L["row1"], "T")
+    for x in [49, 91, 133, 182, 238, 287]: node(f"R2_{x}", x, L["row2_left"], "T")
+    node("R2_364", 364, L["row2_right"], "T")
+    node("Y280_364", 364, L["step"], "T")
+    # the three spots that need special parts
+    node("STEP_T1", 287, L["row1"], "T*")   # T / L / T step cluster
+    node("STEP_L", 287, L["step"], "L*")
+    node("STEP_T2", 308, L["step"], "T*")
+    node("TT_a", 413, L["row2_right"], "T*")      # "TT": two Ts back to back
+    node("TT_b", 427, L["row2_right"], "T*")
+    return n
+
+
+N = build_nodes(VERSION)
 
 # ---- dividers: (a, b, border?, note) --------------------------------------
 E = []
@@ -101,7 +114,7 @@ def report():
 def draw(path):
     from PIL import Image, ImageDraw, ImageFont
     s, m = 2.0, 60
-    W = int(469 * s + 2 * m); H = int(448 * s + 2 * m)
+    W = int(469 * s + 2 * m); H = int(N["NW"][1] * s + 2 * m)
     im = Image.new("RGB", (W, H), "white"); g = ImageDraw.Draw(im)
     try:
         f = ImageFont.truetype("DejaVuSans.ttf", 13); fb = ImageFont.truetype("DejaVuSans-Bold.ttf", 15)
@@ -109,7 +122,7 @@ def draw(path):
         f = fb = ImageFont.load_default()
     P = lambda x, y: (m + x * s, H - m - y * s)
     o = WALL_OFFSET
-    g.rectangle([P(-o, 448 + o), P(469 + o, -o)], outline=(170, 170, 170), width=1)
+    g.rectangle([P(-o, N["NW"][1] + o), P(469 + o, -o)], outline=(170, 170, 170), width=1)
     for a, b, is_border, note in E:
         (x1, y1, _), (x2, y2, _) = N[a], N[b]
         bad = length(a, b) < MIN_DIVIDER
