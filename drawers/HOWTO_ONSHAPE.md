@@ -40,7 +40,8 @@ With that, changing a length in the assembly moves everything after it automatic
 I worked out every connector's centre from your drawing (X along the 35B-28B wall, Y along
 the wall with 252B, 14 mm per connector) and moved each part there. That's
 `build_assembly_onshape.py` + `bethany_layout.py` in the repo. Parts placed this way aren't mated,
-so if you drag one it moves; select all → right-click → **Fix** to lock them.
+so if you drag one it moves. Both drawer assemblies now have a **Group** called
+"Lock layout (Claude)" that holds all 84 pieces together; suppress it if you ever want to move one.
 
 ## 3. The BOM is your parts list
 Open the **BOM** tab of the assembly. Identical part + length rows are grouped and counted, and the

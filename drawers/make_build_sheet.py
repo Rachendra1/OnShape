@@ -48,7 +48,7 @@ def draw_page(pdf, lowered):
     title = "Bethany's drawer: lowered version" if lowered else "Bethany's drawer: full-height version"
     fig.text(0.04, 0.955, title, fontsize=17, weight="bold", color=INK)
     fig.text(0.04, 0.925, "Top view, to scale. Numbers are divider lengths in mm (B = border piece). "
-             "Frame outside: 474.4 x 453.4 mm.", fontsize=9.5, color="#555555")
+             "Dividers 50 mm tall. Frame outside: 474.4 x 453.4 mm.", fontsize=9.5, color="#555555")
 
     ax = fig.add_axes([0.04, 0.05, 0.62, 0.85])
     ax.set_aspect("equal"); ax.axis("off")
@@ -100,7 +100,7 @@ def draw_page(pdf, lowered):
     fig.text(lx, 0.86, "Key", fontsize=11, weight="bold", color=INK)
     items = [(BORDER, "Border divider (flat side to the wall)"), (INNER, "Interior divider")]
     if lowered:
-        items.append((LOW, "Lowered interior divider (dips 6 mm)"))
+        items.append((LOW, "Lowered interior divider (dips to 14 mm)"))
     items += [(BENT, "Bent divider (7 mm S-jog, spoons)"),
               (BORDER, "BL / BT  border corner / border T"), (INNER, "T connector"),
               (SPECIAL, "Custom: double T, step")]

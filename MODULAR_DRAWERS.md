@@ -173,3 +173,23 @@ reports them OK). Fixed on claude-fixes by moving the rollback bar to the end. N
   T, DoubleT and Step. Each plug gained 15 mm3 (the pin, dia 5.6 mm, 3.5 mm up, 3.6 mm long); each
   interior divider lost 31 mm3 (two notches). Border dividers and corners unchanged.
 - Both print sets re-exported (20 files); sizes unchanged, volumes moved by exactly those amounts.
+
+## Height 20 -> 50 mm (2026-12-07)
+Trevor merged claude-fixes, saved version "Bethany's dividers - as printed" and cleaned up tabs.
+For the height change: version **"20 mm, before height change"** (`72f02d39667e2a5b0fd173d3`) of Main,
+branch **claude-50mm** (`0c294603909894dab15e1888`) from it. Changes on that branch:
+- GlobalParams `height` 20 mm -> 50 mm. Everything regenerates, no errors; all parts 50 mm tall
+  (border pieces 50.04), widths/lengths unchanged. Plug pins scale with height (snap_height = 20%
+  of height_linear).
+- GlobalParams `snap_height_factor` blank -> `0` (the API refuses to save a blank expression; it
+  already behaved as 0, snap sizes unchanged).
+- LoweredDivider / LoweredBentDivider: **LowerDrop** 6 -> 36 mm (max 45) so the dip stays at 14 mm off
+  the floor, like the 20 mm version. Dip level = height - LowerDrop. Ramps are now ~60 deg; raise
+  RampFraction (max ~0.2 for the 154s) for gentler slopes. Base narrows to ~7 mm in the dip.
+- Print sets re-exported from claude-50mm (export_print_set.py now takes ONSHAPE_WS, default Main):
+  ~2.6 kg PLA full height, ~2.0 kg lowered. 20 mm STLs are in git history.
+- Found 3 parts dragged out of place in both Main and the branch (SE border corner 13 mm off in the
+  full layout; in layout_lowered the SE corner 0.1 mm and the T above the bent divider 25.7 mm off,
+  which showed as a bare plug at 50 mm). Moved back on claude-50mm and locked both assemblies with a
+  Group ("Lock layout (Claude)"); every part checked to 0.0000 mm of the plan. Suppress the Group to
+  move individual parts on purpose.

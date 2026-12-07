@@ -4,7 +4,7 @@ Everything is in `print/`. The number to print is in each file name (`_x6` = pri
 All parts are exported from **ModularDrawers - Claude**, Main workspace, 2026-11-19, already
 standing the right way up (open side down, as drawn in Onshape).
 
-**84 pieces, about 1 kg of PLA.** Assembled frame: 474.4 x 453.4 mm outside.
+**84 pieces, 50 mm tall: about 2.6 kg of PLA (lowered set: about 2.0 kg).** Assembled frame: 474.4 x 453.4 mm outside.
 
 ## Print a fit test first
 1 x `BorderCornerConnector`, 1 x `BorderTConnector`, 1 x `TConnector`,
@@ -69,9 +69,9 @@ fallback; they need `pip install trimesh manifold3d networkx shapely scipy`.
 
 ## Lowered version (`print_lowered/`)
 Same drawer, but the 14 long interior dividers running along Y (the "vertical" ones on the sketch:
-196 x7, the bent 196, 168 x3, 154 x2, 224) dip 6 mm (30% of the 20 mm height) over their middle 40%,
+196 x7, the bent 196, 168 x3, 154 x2, 224) dip down to 14 mm off the floor (LowerDrop 36 mm) over their middle 40%,
 with 10% ramps either side, for easier reaching in. Border dividers, the cross-pieces and the short
 42/56 verticals stay full height. `print_lowered/` is a complete set (84 pieces); print either
 `print/` or `print_lowered/`, not both. Assembly: *Bethany's Drawer - layout_lowered*.
-In the dip the divider's base narrows from 12 mm to 9.7 mm (the cross-section is lowered and
+In the dip the divider's base narrows from 12 mm to about 7 mm (the cross-section is lowered and
 trimmed at the floor, so wall thickness and the rounded top stay the same).

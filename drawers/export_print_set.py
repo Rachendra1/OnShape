@@ -20,7 +20,9 @@ import bethany_layout as lay  # noqa: E402
 
 API = "https://cad.onshape.com/api/v10"
 DOC = "c1f3594b6f062bbce36ab673"   # ModularDrawers - Claude
-WS = "6dcc85354eb72817400f9cdc"    # branch claude-fixes (Main: 2d7ff63b0b4fd88af2740cb5)
+# Which workspace to export from: Main by default, or set ONSHAPE_WS to a branch id
+# (claude-fixes 6dcc85354eb72817400f9cdc, claude-50mm 0c294603909894dab15e1888).
+WS = os.environ.get("ONSHAPE_WS", "2d7ff63b0b4fd88af2740cb5")
 TABS = {
     "Divider": "4f8fb15c91ad1c175b9a5d84",
     "BorderDivider": "df79b83aac218b3a10e96317",
