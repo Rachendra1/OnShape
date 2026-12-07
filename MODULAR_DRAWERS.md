@@ -193,3 +193,19 @@ branch **claude-50mm** (`0c294603909894dab15e1888`) from it. Changes on that bra
   which showed as a bare plug at 50 mm). Moved back on claude-50mm and locked both assemblies with a
   Group ("Lock layout (Claude)"); every part checked to 0.0000 mm of the plan. Suppress the Group to
   move individual parts on purpose.
+
+## Deeper drawer (2026-12-07)
+Trevor restored Main to the merge (Onshape: left-click the history entry, then choose Restore in
+the window; there's no right-click Restore). Drawer measured ~1 5/8" deeper; changes kept on the
+7 mm grid, front = 35B/28B wall: front rows +7 (right side +28), back rows +35 (right side +14),
+both sides +42 in total. Version **"50 mm, before deeper drawer"** (`cdcc78a2d7c82bf33251279d`),
+branch **claude-deeper** (`c8caf0a823926977516dc8dd`):
+- bethany_layout.py: rows are named levels; `LEVELS["original"]` / `LEVELS["deeper"]`, VERSION = deeper.
+- BorderDivider DividerLength max 256 -> 260 (259B front-left wall; print diagonally).
+- BentDivider default 196 -> 203; LoweredBentDivider expressions 196 mm -> 203 mm.
+- Both assemblies updated in place (update_assembly_layout.py): 18 instances re-inserted at new
+  lengths, 47 moved, 19 unchanged; lock Group rebuilt. Checked: 84/84, 0.0000 mm, BOM matches,
+  474.44 x 495.44 x 50.04 mm.
+- 19 lengths changed: 196->203 (x5 + bent), 196->224 (x2), 168->203 (x3), 154->189 (x2), 224->238,
+  56->35, walls 252B->259B, 168B->203B, 196B->224B, 224B->238B.
+- Print sets re-exported (lowered set: 20 shared files copied, 5 exported). ~2.8 / 2.1 kg PLA.

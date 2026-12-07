@@ -1,52 +1,88 @@
 # Bethany's drawer: print list
 
-Everything is in `print/`. The number to print is in each file name (`_x6` = print 6).
-All parts are exported from **ModularDrawers - Claude**, Main workspace, 2026-11-19, already
-standing the right way up (open side down, as drawn in Onshape).
+Two complete sets; print **one**:
+- `print/`: every divider full height.
+- `print_lowered/`: the 14 long interior dividers (the ones running front to back) dip to 14 mm
+  off the floor over their middle 40%, for easier reaching in.
 
-**84 pieces, 50 mm tall: about 2.6 kg of PLA (lowered set: about 2.0 kg).** Assembled frame: 474.4 x 453.4 mm outside.
+The number to print is in each file name (`_x6` = print 6). Parts stand the right way up
+(open side down). **84 pieces, 50 mm tall.** About **2.8 kg** of PLA (lowered set about **2.1 kg**).
+Assembled frame: **474.4 x 495.4 mm** outside (front = the 35B/28B wall).
+Build sheet with every piece labelled: `bethany_build_sheet.pdf`
+(`bethany_build_sheet_deeper.pdf` shows what changed for the deeper drawer).
+
+Exported 2026-12-07 from **ModularDrawers - Claude**, branch `claude-deeper`. The BOMs of
+*Bethany's Drawer - full layout* and *- layout_lowered* list exactly these pieces.
 
 ## Print a fit test first
-1 x `BorderCornerConnector`, 1 x `BorderTConnector`, 1 x `TConnector`,
-1 x `BorderDivider_028mm`, 1 x `Divider_028mm`. Snap them together; if the fit is good, print the rest.
+1 x `BorderCornerConnector`, 1 x `BorderTConnector`, 1 x `TConnector`, 1 x `BorderDivider_028mm`,
+1 x `Divider_028mm`. At 50 mm tall, also check the snap and stiffness before the full run.
 
-## Dividers (50)
-| File | Print | Where |
+## Full-height set (`print/`)
+| File | Print | Note |
 |---|---|---|
-| BorderDivider_028mm_x3 | 3 | walls |
-| BorderDivider_035mm_x4 | 4 | walls |
-| BorderDivider_042mm_x6 | 6 | walls |
-| BorderDivider_049mm_x1 | 1 | wall |
-| BorderDivider_063mm_x1 | 1 | wall |
-| BorderDivider_126mm_x1 | 1 | wall |
-| BorderDivider_168mm_x1 | 1 | wall |
-| BorderDivider_196mm_x1 | 1 | wall |
-| BorderDivider_224mm_x1 | 1 | wall |
-| BorderDivider_252mm_x1 | 1 | wall (longest piece; fits a 256 mm bed) |
-| Divider_021mm_x1 | 1 | |
-| Divider_028mm_x3 | 3 | |
-| Divider_035mm_x4 | 4 | |
-| Divider_042mm_x6 | 6 | |
-| Divider_056mm_x1 | 1 | |
-| Divider_077mm_x1 | 1 | |
-| Divider_154mm_x2 | 2 | |
-| Divider_168mm_x3 | 3 | |
-| Divider_196mm_x7 | 7 | the long run from the south wall |
-| **Divider_196mm_BENT_x1** | 1 | the spoon divider: 7 mm S-jog over the middle 49 mm |
+| BorderCornerConnector_x4 | 4 |  |
+| BorderDivider_028mm_x3 | 3 |  |
+| BorderDivider_035mm_x4 | 4 |  |
+| BorderDivider_042mm_x6 | 6 |  |
+| BorderDivider_049mm_x1 | 1 |  |
+| BorderDivider_063mm_x1 | 1 |  |
+| BorderDivider_126mm_x1 | 1 |  |
+| BorderDivider_203mm_x1 | 1 |  |
+| BorderDivider_224mm_x1 | 1 |  |
+| BorderDivider_238mm_x1 | 1 |  |
+| BorderDivider_259mm_x1 | 1 | front-left wall; longer than 256 mm: **print diagonally** on the bed |
+| BorderTConnector_x16 | 16 |  |
+| Custom_DoubleT_x1 | 1 | the "TT" spot |
+| Custom_Step_x1 | 1 | the "T L T" spot |
+| Divider_021mm_x1 | 1 |  |
+| Divider_028mm_x3 | 3 |  |
+| Divider_035mm_x5 | 5 |  |
+| Divider_042mm_x6 | 6 |  |
+| Divider_077mm_x1 | 1 |  |
+| Divider_189mm_x2 | 2 |  |
+| Divider_203mm_BENT_x1 | 1 | the spoon divider (7 mm S-jog) |
+| Divider_203mm_x8 | 8 |  |
+| Divider_224mm_x2 | 2 |  |
+| Divider_238mm_x1 | 1 |  |
+| TConnector_x12 | 12 |  |
 
-## Connectors (34)
-| File | Print |
-|---|---|
-| BorderCornerConnector_x4 | 4 |
-| BorderTConnector_x16 | 16 |
-| TConnector_x12 | 12 |
-| **Custom_DoubleT_x1** | 1 (the "TT" spot) |
-| **Custom_Step_x1** | 1 (the "T L T" spot) |
+## Lowered set (`print_lowered/`)
+| File | Print | Note |
+|---|---|---|
+| BorderCornerConnector_x4 | 4 |  |
+| BorderDivider_028mm_x3 | 3 |  |
+| BorderDivider_035mm_x4 | 4 |  |
+| BorderDivider_042mm_x6 | 6 |  |
+| BorderDivider_049mm_x1 | 1 |  |
+| BorderDivider_063mm_x1 | 1 |  |
+| BorderDivider_126mm_x1 | 1 |  |
+| BorderDivider_203mm_x1 | 1 |  |
+| BorderDivider_224mm_x1 | 1 |  |
+| BorderDivider_238mm_x1 | 1 |  |
+| BorderDivider_259mm_x1 | 1 | front-left wall; longer than 256 mm: **print diagonally** on the bed |
+| BorderTConnector_x16 | 16 |  |
+| Custom_DoubleT_x1 | 1 | the "TT" spot |
+| Custom_Step_x1 | 1 | the "T L T" spot |
+| Divider_021mm_x1 | 1 |  |
+| Divider_028mm_x3 | 3 |  |
+| Divider_035mm_x5 | 5 |  |
+| Divider_042mm_x6 | 6 |  |
+| Divider_077mm_x1 | 1 |  |
+| LoweredDivider_189mm_x2 | 2 | dips to 14 mm in the middle 40% |
+| LoweredDivider_203mm_BENT_x1 | 1 | the spoon divider (7 mm S-jog), dips to 14 mm |
+| LoweredDivider_203mm_x8 | 8 | dips to 14 mm in the middle 40% |
+| LoweredDivider_224mm_x2 | 2 | dips to 14 mm in the middle 40% |
+| LoweredDivider_238mm_x1 | 1 | dips to 14 mm in the middle 40% |
+| TConnector_x12 | 12 |  |
 
-## Where the files come from
-Since 2026-11-20 every file, including the three new pieces, is exported from Onshape
-(branch `claude-fixes`). The BOM of *Bethany's Drawer - full layout* lists the same 84 pieces.
-`BorderTConnector` is now one fused part (before, the file held two overlapping solids; same shape).
+## Rebuilding
+```
+ONSHAPE_WS=<branch or omit for Main> python3 export_print_set.py print              # full-height set
+ONSHAPE_WS=<branch or omit for Main> python3 export_print_set.py print_lowered --lowered
+python make_build_sheet.py bethany_build_sheet.pdf [--changes]
+```
+Onshape caps STL exports at roughly 150 a day; the scripts skip files that already exist.
 
 ## How the three new pieces were first made (mesh versions, superseded)
 - **Bent 196**: the Onshape 196 divider, sliced across its middle 49 mm and each slice slid
@@ -67,11 +103,3 @@ python3 export_print_set.py print     # all 26 files from the claude-fixes branc
 The old mesh scripts (`make_bent_divider.py`, `make_custom_connectors.py`) still work offline as a
 fallback; they need `pip install trimesh manifold3d networkx shapely scipy`.
 
-## Lowered version (`print_lowered/`)
-Same drawer, but the 14 long interior dividers running along Y (the "vertical" ones on the sketch:
-196 x7, the bent 196, 168 x3, 154 x2, 224) dip down to 14 mm off the floor (LowerDrop 36 mm) over their middle 40%,
-with 10% ramps either side, for easier reaching in. Border dividers, the cross-pieces and the short
-42/56 verticals stay full height. `print_lowered/` is a complete set (84 pieces); print either
-`print/` or `print_lowered/`, not both. Assembly: *Bethany's Drawer - layout_lowered*.
-In the dip the divider's base narrows from 12 mm to about 7 mm (the cross-section is lowered and
-trimmed at the floor, so wall thickness and the rounded top stay the same).

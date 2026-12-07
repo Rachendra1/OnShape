@@ -3,7 +3,8 @@ plus a parts checklist. Page 1 = full-height layout, page 2 = layout_lowered.
 Same orientation as Trevor's paper sketch: the 252B/168B wall on the left, the 35B-28B wall at
 the bottom. Data comes from bethany_layout.py (the same data that built the Onshape assemblies).
 
-Usage: python make_build_sheet.py out.pdf      (needs matplotlib)
+Usage: python make_build_sheet.py out.pdf [--changes]   (needs matplotlib)
+--changes highlights every piece that differs from the original layout and adds a change list.
 """
 import re
 import sys
@@ -40,8 +41,11 @@ CURRENT = lengths(lay.N)
 NORTH = lay.N["NW"][1]
 
 
+SHOW_CHANGES = "--changes" in sys.argv   # highlight what differs from the original layout
+
+
 def changed(a, b):
-    return abs(ORIGINAL[(a, b)] - CURRENT[(a, b)]) > 1e-6
+    return SHOW_CHANGES and abs(ORIGINAL[(a, b)] - CURRENT[(a, b)]) > 1e-6
 
 
 def pieces(lowered):
@@ -164,7 +168,7 @@ def draw_page(pdf, lowered):
         if i == 0 or rows[i - 1][0] != group:
             fig.text(lx, yy, group, fontsize=7.5, color="#777777", va="center")
         new_len = re.match(r"([0-9.]+)", label)
-        hot = new_len and all(abs(float(new_len.group(1)) - o) > 1e-6 for o in ORIGINAL.values())
+        hot = SHOW_CHANGES and new_len and all(abs(float(new_len.group(1)) - o) > 1e-6 for o in ORIGINAL.values())
         fig.text(lx + 0.058, yy, label, fontsize=8, color=INK, va="center",
                  bbox=dict(boxstyle="square,pad=0.15", fc="#fff176", ec="none") if hot else None)
         fig.text(lx + 0.133, yy, f"x {n}", fontsize=8, color=INK, va="center")

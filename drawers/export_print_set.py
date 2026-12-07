@@ -64,7 +64,7 @@ def _stl(tab, out, length=None):
     return out
 
 
-if __name__ == "__main__" and "--lowered" not in sys.argv:
+if __name__ == "__main__" and "--lowered" not in sys.argv and "--legacy" in sys.argv:
     outdir = sys.argv[1]
     os.makedirs(outdir, exist_ok=True)
     border, inner = lay.report()
@@ -86,17 +86,21 @@ if __name__ == "__main__" and "--lowered" not in sys.argv:
         print("  ", name)
 
 
+BENT_LEN = int(round([abs(lay.N[b][1] - lay.N[a][1]) - lay.NODE for a, b, _, note in lay.E
+                       if note.startswith("bent")][0]))
+
+
 def export_from_plan(outdir, lowered):
     """Export a complete print set straight from the assembly placement plan."""
     import build_assembly_onshape as plan
     from collections import Counter
     names = {plan.DIVIDER[0]: "Divider", plan.BORDER_DIVIDER[0]: "BorderDivider",
              plan.TCONN[0]: "TConnector", plan.BORDER_T[0]: "BorderTConnector",
-             plan.BORDER_CORNER[0]: "BorderCornerConnector", plan.BENT: "Divider_196mm_BENT",
+             plan.BORDER_CORNER[0]: "BorderCornerConnector", plan.BENT: f"Divider_{BENT_LEN:03d}mm_BENT",
              plan.DOUBLE_T: "Custom_DoubleT", plan.STEP: "Custom_Step",
-             plan.LOWERED: "LoweredDivider", plan.LOWERED_BENT: "LoweredDivider_196mm_BENT"}
-    TABS.update({"LoweredDivider": plan.LOWERED, "LoweredDivider_196mm_BENT": plan.LOWERED_BENT,
-                 "Divider_196mm_BENT": plan.BENT, "Custom_DoubleT": plan.DOUBLE_T, "Custom_Step": plan.STEP})
+             plan.LOWERED: "LoweredDivider", plan.LOWERED_BENT: f"LoweredDivider_{BENT_LEN:03d}mm_BENT"}
+    TABS.update({"LoweredDivider": plan.LOWERED, f"LoweredDivider_{BENT_LEN:03d}mm_BENT": plan.LOWERED_BENT,
+                 f"Divider_{BENT_LEN:03d}mm_BENT": plan.BENT, "Custom_DoubleT": plan.DOUBLE_T, "Custom_Step": plan.STEP})
     os.makedirs(outdir, exist_ok=True)
     counts = Counter((p[0], p[2]) for p in plan.placements(lowered))
     for (el, cfg), n in sorted(counts.items(), key=lambda kv: (names[kv[0][0]], kv[0][1])):
@@ -108,5 +112,5 @@ def export_from_plan(outdir, lowered):
     return sum(counts.values())
 
 
-if __name__ == "__main__" and "--lowered" in sys.argv:
-    print("pieces:", export_from_plan(sys.argv[1], lowered=True))
+if __name__ == "__main__" and "--legacy" not in sys.argv:
+    print("pieces:", export_from_plan(sys.argv[1], lowered="--lowered" in sys.argv))
