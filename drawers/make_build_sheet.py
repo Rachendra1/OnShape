@@ -195,9 +195,9 @@ def draw_changes(pdf):
              -21: 'Knock-on: short piece between the right-front row and the step row'}
     fig = plt.figure(figsize=(11, 8.5))
     fig.text(0.05, 0.94, "What changed for the deeper drawer", fontsize=17, weight="bold", color=INK)
-    fig.text(0.05, 0.91, f"Drawer about 1 5/8\" deeper; changes kept on the 7 mm grid (+42 mm in total). Frame outside was {num(469 + 2 * WALL)} x 453.44 mm, "
+    fig.text(0.05, 0.92, f"Drawer about 1 5/8\" deeper; changes kept on the 7 mm grid (+42 mm in total). Frame outside was {num(469 + 2 * WALL)} x 453.44 mm, "
              f"now {num(469 + 2 * WALL)} x {num(NORTH + 2 * WALL)} mm.\nFront = 35B / 28B wall. "
-             "Widths (left to right) do not change.", fontsize=9.5, color="#555555")
+             "Widths (left to right) do not change.", fontsize=9.5, color="#555555", va="top", linespacing=1.5)
     y = 0.83
     order = [7, 28, 35, 14, -21]
     for d in sorted(groups, key=lambda d: order.index(d) if d in order else 99):
