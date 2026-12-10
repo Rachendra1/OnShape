@@ -76,3 +76,9 @@ Everything here is **mesh imports** (STL/OBJ), no native features, so there are 
 - `mockups/test_piece_A_open_end.stl` (36 x 57 x 9, ~14 cm3): open-end channel + lock zone. `mockups/test_piece_B_window.stl` (36 x 94 x 9, ~21 cm3): drop-in window + lock zone. Both come from `build_mounts_v3.py`.
 - Print front face (flat side) down, PETG, 0.2 mm layers, 4 walls, ~20% infill, no supports. Test with the folded insert: A slides in from the end, B drops in from the back then slides up to the stop.
 - Report back: does it enter, does it slide, how firm is it at the end, does it pull out easily. Tune clearance in `build_mounts_v3.py` (`ROOF`, window size) from that.
+
+## v4 (2026-12-10): slicer fixes from Trevor
+- Trevor sliced v3 and found: (1) the big rectangular window/lead-in roof (6.70) finished a layer after the triangular lock zone (6.65); (2) a 4.4 mm wide centre groove up to 7.5 mm that is not in any of his Onshape models.
+- v4 (`build_mounts_v4.py`): one flat channel roof everywhere at `ROOF = 6.65` (the Template_Plate lock-zone roof), and the centre groove is gone. Trevor confirmed both were unintended.
+- The v3 note that the ridge needs a 7.5 roof was wrong: with the folded insert at the same pose, v4 interference matches the donor Template_Plate within mesh noise (0.34 vs 0.29 mm3).
+- Files: `tool_mount_v4.stl`, `battery_cradle_v4.stl`, `test_piece_A_open_end_v4.stl`, `test_piece_B_window_v4.stl`. v3 STLs removed (in git history).

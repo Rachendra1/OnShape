@@ -1,7 +1,7 @@
 """Back view + centre cut of the v3 base with the folded insert shown at start and locked positions."""
 import numpy as np, trimesh, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from pose_search import halves
-plate=trimesh.load('tool_mount_v3.stl')
+plate=trimesh.load('tool_mount_v4.stl')
 TX,TZ=-3.1,-3.25
 def ins_poly_long(cy):   # side profile (y,z) of folded insert, cut through the ridge (x = hinge edge + 1.5)
     out=[]

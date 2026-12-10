@@ -1,4 +1,6 @@
-"""v2: parametric two-insert pegboard mounts, flat front.
+"""v4: parametric two-insert pegboard mounts, flat front.
+v4 changes (Trevor, after slicing v3): every channel roof is one height, ROOF = 6.65 (same as the Template_Plate lock zone),
+so the window no longer finishes a layer after the lock zone; and the 4.4 mm centre groove up to 7.5 mm is removed (not in his models).
 Channel profile is taken from Trevor's Template_Plate.stl (proven fit). Everything else is built here.
 Frame: x = width, y = up the board, z = out from the board (z=0 is the pegboard face, z=T is the flat front).
 Run: python3 build_mounts_v2.py
@@ -14,7 +16,7 @@ DY  = 101.6     # distance between the two inserts = 4 pegboard holes (min ~86 w
 WIN = 40.0      # drop-in window for the upper insert (folded ridge is ~36 mm long)
 LEAD= 9.0       # wide lead-in at the open bottom end of the lower channel
 LOCK= 40.0      # lock zone length (= donor channel from y=-29 to y=11)
-ROOF= 7.5       # channel roof height for the ridge peak (donor lets the peak reach ~7.4)
+ROOF= 6.65      # single channel roof height everywhere = Template_Plate lock-zone roof
 TILT_ADD = 9.0  # extra upward cradle tilt (deg), on top of the ~16 deg already in Battery2
 # ---------------- plate ----------------
 sA = LEAD+LOCK-40+0          # shift: donor y=-29-LEAD -> plate y=0
@@ -33,14 +35,11 @@ donor=trimesh.load('template_plate.stl')
 def donor_cav(y0,y1):
     box=trimesh.creation.box(extents=[24,y1-y0,TH+2],transform=T_([0,(y0+y1)/2,TH/2]))
     c=box.difference(donor,engine=E)
-    c=c.intersection(trimesh.creation.box(extents=[24,y1-y0+2,7.7],transform=T_([0,(y0+y1)/2,(6.7-1.0)/2])),engine=E)   # keep what is below the 6.7 roof
-    strip=trimesh.creation.box(extents=[4.4,y1-y0,ROOF+1.0],transform=T_([0,(y0+y1)/2,(ROOF-1.0)/2]))               # ridge-peak clearance up to ROOF
-    return c.union(strip,engine=E)
+    return c.intersection(trimesh.creation.box(extents=[24,y1-y0+2,ROOF+1.0],transform=T_([0,(y0+y1)/2,(ROOF-1.0)/2])),engine=E)   # one flat roof at ROOF
 cavA=donor_cav(-(29+LEAD)-1.0,11.0)                      # open at the bottom end (plate y<0)
 cavB=donor_cav(-29.0,11.0)
-win=trimesh.creation.box(extents=[23.0,WIN,6.7+1.0],transform=T_([0,-29-WIN/2,(6.7-1.0)/2]))
-winstrip=trimesh.creation.box(extents=[4.4,WIN,ROOF+1.0],transform=T_([0,-29-WIN/2,(ROOF-1.0)/2]))
-cavB=cavB.union(win,engine=E).union(winstrip,engine=E)
+win=trimesh.creation.box(extents=[23.0,WIN,ROOF+1.0],transform=T_([0,-29-WIN/2,(ROOF-1.0)/2]))
+cavB=cavB.union(win,engine=E)
 cavities=[cavA.copy().apply_transform(T_([0,sA,0])), cavB.copy().apply_transform(T_([0,sB,0]))]
 print('plate',plate.extents.round(1),'channel A y',cavities[0].bounds[:,1].round(1).tolist(),'channel B y',cavities[1].bounds[:,1].round(1).tolist())
 def finish(solid,name):
@@ -63,7 +62,7 @@ for k in range(n):
     d=OFF*(1-(k+1)/n); layer=trimesh.creation.extrude_polygon(poly.buffer(d,resolution=16),height=CH/n+0.01)
     layer.apply_translation([0,0,TH-0.3+k*CH/n]); collar=layer if collar is None else collar.union(layer,engine=E)
 tool=plate.union(collar,engine=E).union(sh2,engine=E)
-finish(tool,'tool_mount_v3.stl')
+finish(tool,'tool_mount_v4.stl')
 # ---------------- battery cradle ----------------
 c=trimesh.load('battery2_cradle_repaired.stl'); c.apply_translation([-16.0,0,0])
 c.apply_translation([0,(Lp-3.0)-c.bounds[1][1]-0,TH-7.3])
@@ -79,7 +78,7 @@ B=low[0]; C=low[-1]; A=np.array([B[0]-30.0,TH])
 g=[prism([tuple(A),(B[0]+0.5,TH),tuple(C+np.array([0.5,0.0]))],x0,4) for x0 in (-17,13)]
 cr=plate.union(c,engine=E)
 for gg in g: cr=cr.union(gg,engine=E)
-finish(cr,'battery_cradle_v3.stl')
+finish(cr,'battery_cradle_v4.stl')
 # ---------------- test pieces (print these first) ----------------
 def test_piece(cav,y_lo,y_hi,name):
     L=y_hi-y_lo
@@ -87,5 +86,5 @@ def test_piece(cav,y_lo,y_hi,name):
     p=cq_mesh(p); p.apply_translation([0,y_lo,0])
     p=p.difference(cav,engine=E); p.export(name); print(name,'watertight',p.is_watertight,p.extents.round(1),round(p.volume/1000,1),'cm3'); return p
 cA=cavities[0]; cB=cavities[1]
-test_piece(cA,0.0,sA+11+8,'test_piece_A_open_end.stl')       # open bottom end + lock zone (about 57 mm)
-test_piece(cB,sB-29-WIN-6,sB+11+8,'test_piece_B_window.stl')  # drop-in window + lock zone (about 91 mm)
+test_piece(cA,0.0,sA+11+8,'test_piece_A_open_end_v4.stl')       # open bottom end + lock zone (about 57 mm)
+test_piece(cB,sB-29-WIN-6,sB+11+8,'test_piece_B_window_v4.stl')  # drop-in window + lock zone (about 91 mm)
