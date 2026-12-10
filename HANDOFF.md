@@ -58,3 +58,9 @@ Everything here is **mesh imports** (STL/OBJ), no native features, so there are 
 - Feedback on v1: tool mount must have NO angled supports (tool slides onto the shaft); battery cradle gussets are fine; the front face must be flat (no visible channel or rails); overall look needs to be cleaner and more professional.
 - Onshape API quota hit (402); exports by hand work. Plan: rebuild both parts parametrically in CadQuery/build123d (smooth fillets, flat front, ribbed hollow cradle, extra tilt about 25 deg) using profile sizes measured from the exports.
 - Open: fit of the window and channel is untested; print a test base first.
+
+## v2 (2026-12-10): code-CAD rebuild
+- `mockups/build_mounts_v2.py` (CadQuery + trimesh) regenerates `tool_mount_v2.stl` and `battery_cradle_v2.stl`. Parameters at the top: plate width/thickness, insert spacing `DY`, window length, cradle tilt.
+- Plate: 36 x 150 x 9 mm, flat front, rounded corners and chamfers. Channel profile comes from Trevor's `Template_Plate` (wide entry zone plus about 40 mm lock zone). Each insert has its own drop-in window (20 mm) plus lock zone; inserts are 76.2 mm (3 holes) apart so the two lock zones do not overlap. Upper insert drops in from the back, then push the plate down to lock.
+- Tool mount: Assembly 1 shaft, no gussets, flared collar at the base. Cradle: Battery2 mesh tilted about 9 deg more, gusset ribs that follow its underside.
+- Not verified: window/lock fit on a real insert. Print a short test piece of one channel first. Shaft and cradle are still the original meshes (repaired), only the base is parametric.
