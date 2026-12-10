@@ -82,3 +82,4 @@ Everything here is **mesh imports** (STL/OBJ), no native features, so there are 
 - v4 (`build_mounts_v4.py`): one flat channel roof everywhere at `ROOF = 6.65` (the Template_Plate lock-zone roof), and the centre groove is gone. Trevor confirmed both were unintended.
 - The v3 note that the ridge needs a 7.5 roof was wrong: with the folded insert at the same pose, v4 interference matches the donor Template_Plate within mesh noise (0.34 vs 0.29 mm3).
 - Files: `tool_mount_v4.stl`, `battery_cradle_v4.stl`, `test_piece_A_open_end_v4.stl`, `test_piece_B_window_v4.stl`. v3 STLs removed (in git history).
+- Tool angle variants (Trevor): the v4 shaft tilts ~8 deg up from square. `mockups/tool_variants/` has 8, 11, 14, 17 deg, each also `_flipped` (shaft turned 180 deg about its own axis, so the D's flat is on top, for tools whose battery goes in the other way). Made by `shaft_variant()` in `build_mounts_v4.py`. See `tool_variants_overview.png`.

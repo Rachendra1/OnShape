@@ -63,6 +63,32 @@ for k in range(n):
     layer.apply_translation([0,0,TH-0.3+k*CH/n]); collar=layer if collar is None else collar.union(layer,engine=E)
 tool=plate.union(collar,engine=E).union(sh2,engine=E)
 finish(tool,'tool_mount_v4.stl')
+# ---------------- tool mount angle / flip variants (Trevor 2026-12-10) ----------------
+# Base shaft tilts about 8 deg up from square to the plate. Variants add 0/3/6/9 deg more upward tilt,
+# and 'flip' turns the shaft 180 deg about its own axis (for tools whose battery goes in the other way).
+import os
+def shaft_variant(add_deg,flip):
+    s=sh2.copy()
+    base=s.section(plane_origin=[0,0,TH+1.0],plane_normal=[0,0,1])
+    bp=max((Polygon(e[:,:2]) for e in base.discrete),key=lambda q:q.area)
+    root=trimesh.creation.extrude_polygon(bp,height=TH+1.5-3.0); root.apply_translation([0,0,3.0])   # root into plate so tilting leaves no gap
+    s=s.union(root,engine=E)
+    cs=[s.section(plane_origin=[0,0,z],plane_normal=[0,0,1]).centroid for z in (TH+5,TH+40)]
+    piv=np.array([cs[0][0],cs[0][1]-5*(cs[1][1]-cs[0][1])/35,TH]); ax=(cs[1]-cs[0])/np.linalg.norm(cs[1]-cs[0])
+    if flip: s.apply_transform(Rm(np.pi,ax,piv))
+    s.apply_transform(Rm(np.radians(-add_deg),[1,0,0],piv))
+    s=s.intersection(trimesh.creation.box(extents=[200,500,200],transform=T_([0,200,100+2.0])),engine=E)  # nothing below z=2
+    sec=s.section(plane_origin=[0,0,TH+0.8],plane_normal=[0,0,1]); pg=max((Polygon(e[:,:2]) for e in sec.discrete),key=lambda q:q.area)
+    col=None
+    for k in range(n):
+        d=OFF*(1-(k+1)/n); L=trimesh.creation.extrude_polygon(pg.buffer(d,resolution=16),height=CH/n+0.01)
+        L.apply_translation([0,0,TH-0.3+k*CH/n]); col=L if col is None else col.union(L,engine=E)
+    return s.union(col,engine=E)
+os.makedirs('tool_variants',exist_ok=True)
+for flip in (False,True):
+    for add in (0,3,6,9):
+        nm=f"tool_variants/tool_mount_v4_{round(8+add)}deg{'_flipped' if flip else ''}.stl"
+        finish(plate.union(shaft_variant(add,flip),engine=E),nm)
 # ---------------- battery cradle ----------------
 c=trimesh.load('battery2_cradle_repaired.stl'); c.apply_translation([-16.0,0,0])
 c.apply_translation([0,(Lp-3.0)-c.bounds[1][1]-0,TH-7.3])
