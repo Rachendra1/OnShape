@@ -45,3 +45,12 @@ snapshot (use it instead of "copy the document as a backup"). A **Branch** is a
 separate workspace for experiments that can be merged back into Main. The version
 graph (clock icon, bottom-left) shows all of it. Duplicating documents is the
 habit to break.
+
+## Default modelling approach: code-CAD
+
+When asked to *make* a model (from an image, sketch or description), build it as code with
+**build123d** (`pip install build123d`), not by hand-describing Onshape steps. Keep scripts in
+`models/`, exports in `models/out/` (STEP for Onshape import, STL for preview/printing; one file
+per colour). The Onshape key is read-only, so deliverables are STEP files for Trevor to import
+(Onshape: Documents > Create > Import, or a tab's `+` > Import). Example: `models/birdie_bird.py`.
+Flat extrusion of a traced logo is only a fallback; prefer real 3D forms when asked.
