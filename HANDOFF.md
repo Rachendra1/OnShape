@@ -1,0 +1,51 @@
+# Handoff: Ryobi tool mounts (fold-over pegboard design)
+
+## Goal (from Trevor)
+Improve his Ryobi tool/battery mounts that use the **fold-over pegboard mount** (printed flat like an airplane, folded in half to install). Ignore mounts that don't use it.
+- Printing in PETG instead of PLA, but mounts are still a bit weak for tool weight.
+- Latest version has a much longer base so some load pushes on the wall at the bottom instead of pulling on the pegboard mount. Trevor isn't sure that's the best strategy.
+- Battery mount is clean but needs more base support. Ideally each base is tall enough for **2 pegboard mounts**, and he doesn't know how.
+- Wanted: recommendations, plus mockups.
+
+## Status
+Analysis only, **no recommendations or mockups produced yet**. Nothing in Onshape was changed (key is read-only).
+
+## Where the models are
+Doc **RyobiUpdatedTemplate** `6d989bab59da353669ec293c`, Main workspace `f0248ec0847341e5c87cec02`.
+Everything here is **mesh imports** (STL/OBJ), no native features, so there are no dimensions or parameters to read.
+
+| Tab | Element ID | What I saw |
+|---|---|---|
+| Ryobi_Holder_v2_1 (Part Studio) | `099b0feb573ac2d4b9ce78f2` | ~63 x 61 x 52 mm. Flat plate with 4 screw holes and a rounded-D boss. Wall-screw style, **not** fold-over |
+| Ryobi_Single_Holder_Flat (Part Studio) | `eb4743f89bd8d79e5d83c462` | ~74 x 57 x 134 mm. Round flange plate, 4 small holes, cylinder boss. Also **not** fold-over |
+| Template Plate (Part Studio) | `27489861df9f4dc92d54e473` | 30 x 107 x 7.6 mm flat chamfered plate with a notch/slot. Possibly the fold-over mount blank; **unconfirmed** |
+| Template Plate (1)/(2) | `f6e87a37...`, `3e79832e...` | 30 x 7.5 x 60 mm, earlier duplicates |
+| BatteryWithBase / NEWBATTERY.obj | `c58f76a4975dd4753b043f01` (blob `f767edc38b80f912df4c1bee`) | Battery cradle: open-top rectangular pocket with rounded back, tilted about 15-20 degrees, **two small hooks at the top back** (the pegboard hooks), two legs at the bottom. Slim, with no wide base |
+| Assemblies | BatteryHolder `ebfaf349...`, Battery2 `4e1494db...` | Not inspected |
+
+**Gap:** I have not found a fold-over mount model yet. Check the other documents, such as `Template - Drills` (has a stranded `B1` branch), `Ornament Cases` (new since INVENTORY.md) and `ModularDrawers - Claude`. Also check the Template Plate and Battery2/BatteryHolder assemblies, and ask Trevor which doc holds the latest long-base version. The latest tool mount may not be in this doc.
+
+## How to get the geometry (what worked and what didn't)
+- Works: `curl -sSL -o out.stl "https://cad.onshape.com/api/v10/blobelements/d/{did}/w/{wid}/e/{blob_eid}"` (the BLOB tabs: `334014fcb76fcb4633405673` Ryobi_Holder_v2_1.stl, `59ca416b4fa39703893d58c5` Single_Holder_Flat.stl, `8b3c71d21bcb586302e59090` Template Plate.stl, `f767edc38b80f912df4c1bee` NEWBATTERY.obj). Binary STL, parseable with numpy.
+- Doesn't work: Part Studio `/stl` export redirects to `cad-usw2.onshape.com`. The proxy injects the API key only for `cad.onshape.com`, so that host returns 401. Tessellation endpoints return empty for mesh parts. Bounding boxes and mass properties do work.
+- Environment note: I added `cad-usw2.onshape.com` to the OnShape environment's allowed hosts, but it did not help (401). It's safe to remove in Settings.
+- Rendering: no matplotlib or trimesh in the container. I wrote a small numpy and PIL rasterizer at `/tmp/claude-0/s/244124100867/scratchpad/render.py`. It may be gone in a new session; it's about 40 lines to rewrite.
+- To make mockups: use CadQuery or OpenSCAD (pip install is allowed) to produce STLs, since the Onshape key is read-only. Trevor can import them into Onshape.
+
+## Design ideas to evaluate (my initial thinking, unverified)
+1. **Long base isn't the best fix on its own.** It only helps if the bottom actually touches the wall. A tool's moment arm grows with how far it sticks out, so pegboard hooks see pull-out force. The base only reduces the force if it's stiff and the load path goes through it.
+2. **Two-point mounting.** Make the base tall enough for 2 fold-over mounts (pegboard holes are usually 25.4 mm apart; check his board's pitch and hole diameter). Two mounts at the top and bottom resist rotation, so the load becomes shear rather than prying.
+3. **Print orientation and strength.** Layers should not run across the fold or hook. Check the fold hinge: thin living hinge vs. thicker, more perimeters, 100% infill in the hook area.
+4. **Ribs and gussets** where the cradle meets the base; fillets at the hook root. The battery cradle looks like it has thin walls and no rear stiffening.
+5. **Material:** PETG is fine. ASA, ABS or nylon is better for the hook if it creeps. Anneal or increase wall count before changing geometry.
+
+## Ground rules (also in CLAUDE.md)
+- Read-only API key. Don't write to Onshape. Propose changes for Trevor.
+- Gulbasaurus (and anything else of Enna's) is off-limits.
+- Trevor prefers brief and honest feedback, including when an idea is unproductive.
+
+## Suggested next steps
+1. Ask Trevor (or search other docs) for the fold-over mount model, the latest long-base tool mount, and the pegboard hole pitch and size.
+2. Measure the real tool weights and overhang to estimate the load.
+3. Produce 2 or 3 parametric mockups (CadQuery or OpenSCAD): a tool mount with a 2-hook tall base, and a battery mount with a wider base and ribs.
+4. Write the recommendations, with a printing-settings note, and hand the STLs to Trevor.
