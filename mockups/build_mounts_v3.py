@@ -80,3 +80,12 @@ g=[prism([tuple(A),(B[0]+0.5,TH),tuple(C+np.array([0.5,0.0]))],x0,4) for x0 in (
 cr=plate.union(c,engine=E)
 for gg in g: cr=cr.union(gg,engine=E)
 finish(cr,'battery_cradle_v3.stl')
+# ---------------- test pieces (print these first) ----------------
+def test_piece(cav,y_lo,y_hi,name):
+    L=y_hi-y_lo
+    p=(cq.Workplane('XY').box(W,L,TH,centered=(True,False,False)).edges('|Z').fillet(4.0).faces('>Z').edges().chamfer(1.6).faces('<Z').edges().chamfer(1.0))
+    p=cq_mesh(p); p.apply_translation([0,y_lo,0])
+    p=p.difference(cav,engine=E); p.export(name); print(name,'watertight',p.is_watertight,p.extents.round(1),round(p.volume/1000,1),'cm3'); return p
+cA=cavities[0]; cB=cavities[1]
+test_piece(cA,0.0,sA+11+8,'test_piece_A_open_end.stl')       # open bottom end + lock zone (about 57 mm)
+test_piece(cB,sB-29-WIN-6,sB+11+8,'test_piece_B_window.stl')  # drop-in window + lock zone (about 91 mm)

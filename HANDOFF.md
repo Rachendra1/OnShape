@@ -71,3 +71,8 @@ Everything here is **mesh imports** (STL/OBJ), no native features, so there are 
 - Layout: lower insert enters the open bottom end; upper insert drops into a 40 mm window then both slide 40 mm to lock. Needs inserts 4 holes (101.6 mm) apart (min ~86). Plate 36 x 158.6 x 9 mm.
 - Verified by sliding the folded insert mesh through both channels (`pose_search.py`, `depth_profile.py`): no interference over the full travel, same engagement depth as the donor plate. See `fit_check_v3.png`.
 - Still untested in plastic: friction/retention of the lock. Print one channel section first.
+
+## Test pieces (2026-12-10)
+- `mockups/test_piece_A_open_end.stl` (36 x 57 x 9, ~14 cm3): open-end channel + lock zone. `mockups/test_piece_B_window.stl` (36 x 94 x 9, ~21 cm3): drop-in window + lock zone. Both come from `build_mounts_v3.py`.
+- Print front face (flat side) down, PETG, 0.2 mm layers, 4 walls, ~20% infill, no supports. Test with the folded insert: A slides in from the end, B drops in from the back then slides up to the stop.
+- Report back: does it enter, does it slide, how firm is it at the end, does it pull out easily. Tune clearance in `build_mounts_v3.py` (`ROOF`, window size) from that.
