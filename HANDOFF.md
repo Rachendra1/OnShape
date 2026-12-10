@@ -49,3 +49,12 @@ Everything here is **mesh imports** (STL/OBJ), no native features, so there are 
 2. Measure the real tool weights and overhang to estimate the load.
 3. Produce 2 or 3 parametric mockups (CadQuery or OpenSCAD): a tool mount with a 2-hook tall base, and a battery mount with a wider base and ribs.
 4. Write the recommendations, with a printing-settings note, and hand the STLs to Trevor.
+
+## Update 2026-12-10 (later): decisions and v1 status
+- Parts identified: insert = Sy's Peglock `Board_Attachment`; base = `Thin_Hook_Base` (30x60x13.8, channel opens at one end, plate 7.5 + rails to 13.8); Assembly 1 = long base + solid D shaft; Battery2 = long base + ribbed cradle (about 16 deg upward tilt). The heavy peglock battery holder is not Trevor's; ignore it.
+- Trevor's answers: insert faces up; plate slides down onto it and pushes down to lock; pegboard pitch 1 in (25.4 mm); tool mount must hold up now, so he is confident a double mount helps.
+- Design: two inserts 50.8 mm apart, one long channel, window at the upper channel so the upper insert drops in from the back.
+- v1 files are in `mockups/` (`build_mounts.py` regenerates). v1 is a layout check only, built by patching meshes.
+- Feedback on v1: tool mount must have NO angled supports (tool slides onto the shaft); battery cradle gussets are fine; the front face must be flat (no visible channel or rails); overall look needs to be cleaner and more professional.
+- Onshape API quota hit (402); exports by hand work. Plan: rebuild both parts parametrically in CadQuery/build123d (smooth fillets, flat front, ribbed hollow cradle, extra tilt about 25 deg) using profile sizes measured from the exports.
+- Open: fit of the window and channel is untested; print a test base first.
