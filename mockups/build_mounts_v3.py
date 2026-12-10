@@ -8,17 +8,19 @@ from shapely.geometry import Polygon
 from trimesh.transformations import translation_matrix as T_, rotation_matrix as Rm
 E='manifold'
 # ---------------- parameters ----------------
-W   = 36.0      # plate width (fits the 35.7 mm cradle)
-TH  = 9.0       # plate thickness (original 7.5; extra gives a solid skin over the channel)
-DY  = 76.2      # distance between the two inserts (3 pegboard holes). 50.8 also possible if you shrink WIN
-WIN = 20.0      # drop-in window length for each insert
-LOCK_START, LOCK_END = -29.0, 11.0   # lock zone of the donor channel (donor y coordinates)
-Y0  = 6.0       # plate bottom edge to first window
+W   = 36.0      # plate width
+TH  = 9.0       # plate thickness (donor plate was 7.5; extra gives a 1.5 mm skin over the channel)
+DY  = 101.6     # distance between the two inserts = 4 pegboard holes (min ~86 with ~40 mm windows)
+WIN = 40.0      # drop-in window for the upper insert (folded ridge is ~36 mm long)
+LEAD= 9.0       # wide lead-in at the open bottom end of the lower channel
+LOCK= 40.0      # lock zone length (= donor channel from y=-29 to y=11)
+ROOF= 7.5       # channel roof height for the ridge peak (donor lets the peak reach ~7.4)
 TILT_ADD = 9.0  # extra upward cradle tilt (deg), on top of the ~16 deg already in Battery2
 # ---------------- plate ----------------
-lock_len = LOCK_END-LOCK_START
-chan = WIN+lock_len
-Lp = Y0+chan+DY+8.0
+sA = LEAD+LOCK-40+0          # shift: donor y=-29-LEAD -> plate y=0
+sA = 29+LEAD                 # donor y -(29+LEAD) -> plate 0
+sB = sA+DY
+Lp = 11+sB+8.0
 def cq_mesh(s,tol=0.02):
     import tempfile,os
     f=tempfile.mktemp(suffix='.stl'); cq.exporters.export(s,f,tolerance=tol,angularTolerance=0.05)
@@ -28,17 +30,22 @@ plate=(cq.Workplane('XY').box(W,Lp,TH,centered=(True,False,False))
 plate=cq_mesh(plate)
 # ---------------- channel cavity from donor ----------------
 donor=trimesh.load('template_plate.stl')
-box=trimesh.creation.box(extents=[24,LOCK_END+1-LOCK_START,TH+2],transform=T_([0,(LOCK_START+LOCK_END+1)/2,TH/2]))
-lock=box.difference(donor,engine=E)
-lock=lock.intersection(trimesh.creation.box(extents=[24,60,6.7+1.0],transform=T_([0,0,(6.7-1.0)/2])),engine=E) # keep cavity only below the skin
-win=trimesh.creation.box(extents=[23.0,WIN,7.7],transform=T_([0,LOCK_START-WIN/2,(6.7-1.0)/2]))
-cav=lock.union(win,engine=E)
-def cav_at(s): return cav.copy().apply_transform(T_([0,Y0+WIN-LOCK_START+s,0]))
-cavities=[cav_at(0),cav_at(DY)]
-print('plate',plate.extents.round(1),'channels',[c.bounds[:,1].round(1).tolist() for c in cavities])
+def donor_cav(y0,y1):
+    box=trimesh.creation.box(extents=[24,y1-y0,TH+2],transform=T_([0,(y0+y1)/2,TH/2]))
+    c=box.difference(donor,engine=E)
+    c=c.intersection(trimesh.creation.box(extents=[24,y1-y0+2,7.7],transform=T_([0,(y0+y1)/2,(6.7-1.0)/2])),engine=E)   # keep what is below the 6.7 roof
+    strip=trimesh.creation.box(extents=[4.4,y1-y0,ROOF+1.0],transform=T_([0,(y0+y1)/2,(ROOF-1.0)/2]))               # ridge-peak clearance up to ROOF
+    return c.union(strip,engine=E)
+cavA=donor_cav(-(29+LEAD)-1.0,11.0)                      # open at the bottom end (plate y<0)
+cavB=donor_cav(-29.0,11.0)
+win=trimesh.creation.box(extents=[23.0,WIN,6.7+1.0],transform=T_([0,-29-WIN/2,(6.7-1.0)/2]))
+winstrip=trimesh.creation.box(extents=[4.4,WIN,ROOF+1.0],transform=T_([0,-29-WIN/2,(ROOF-1.0)/2]))
+cavB=cavB.union(win,engine=E).union(winstrip,engine=E)
+cavities=[cavA.copy().apply_transform(T_([0,sA,0])), cavB.copy().apply_transform(T_([0,sB,0]))]
+print('plate',plate.extents.round(1),'channel A y',cavities[0].bounds[:,1].round(1).tolist(),'channel B y',cavities[1].bounds[:,1].round(1).tolist())
 def finish(solid,name):
     for c in cavities: solid=solid.difference(c,engine=E)
-    solid=solid.intersection(trimesh.creation.box(extents=[200,500,200],transform=T_([0,200,100])),engine=E)   # nothing behind z=0
+    solid=solid.intersection(trimesh.creation.box(extents=[200,500,200],transform=T_([0,200,100])),engine=E)
     solid.export(name); print(name,'watertight',solid.is_watertight,solid.extents.round(1),round(solid.volume/1000,1),'cm3'); return solid
 def prism(pts_yz,x0,t):
     m=trimesh.creation.extrude_polygon(Polygon(pts_yz),height=t)
@@ -47,7 +54,7 @@ def prism(pts_yz,x0,t):
 a=trimesh.load('assembly1_export.stl'); sh,pl=sorted(a.split(only_watertight=False),key=lambda p:-p.volume)
 f=np.array([0,-0.077,0.997]); f/=np.linalg.norm(f); x_=np.array([1,0,0.]); y_=np.cross(f,x_); R=np.vstack([x_,y_,f])
 def tf(m): m=m.copy(); m.vertices=m.vertices@R.T; return m
-sh2=tf(sh); sh2.apply_translation([-sh2.centroid[0], (Y0+chan+DY-20)-sh2.centroid[1], TH-0.3-sh2.bounds[0][2]])
+sh2=tf(sh); sh2.apply_translation([-sh2.centroid[0], (Lp-8-20)-sh2.centroid[1], TH-0.3-sh2.bounds[0][2]])
 # collar: stepped chamfer (0.25 mm steps) around the shaft base
 sec=sh2.section(plane_origin=[0,0,TH+0.8],plane_normal=[0,0,1])
 poly=max((Polygon(e[:,:2]) for e in sec.discrete),key=lambda q:q.area)
@@ -56,7 +63,7 @@ for k in range(n):
     d=OFF*(1-(k+1)/n); layer=trimesh.creation.extrude_polygon(poly.buffer(d,resolution=16),height=CH/n+0.01)
     layer.apply_translation([0,0,TH-0.3+k*CH/n]); collar=layer if collar is None else collar.union(layer,engine=E)
 tool=plate.union(collar,engine=E).union(sh2,engine=E)
-finish(tool,'tool_mount_v2.stl')
+finish(tool,'tool_mount_v3.stl')
 # ---------------- battery cradle ----------------
 c=trimesh.load('battery2_cradle_repaired.stl'); c.apply_translation([-16.0,0,0])
 c.apply_translation([0,(Lp-3.0)-c.bounds[1][1]-0,TH-7.3])
@@ -72,4 +79,4 @@ B=low[0]; C=low[-1]; A=np.array([B[0]-30.0,TH])
 g=[prism([tuple(A),(B[0]+0.5,TH),tuple(C+np.array([0.5,0.0]))],x0,4) for x0 in (-17,13)]
 cr=plate.union(c,engine=E)
 for gg in g: cr=cr.union(gg,engine=E)
-finish(cr,'battery_cradle_v2.stl')
+finish(cr,'battery_cradle_v3.stl')

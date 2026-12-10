@@ -64,3 +64,10 @@ Everything here is **mesh imports** (STL/OBJ), no native features, so there are 
 - Plate: 36 x 150 x 9 mm, flat front, rounded corners and chamfers. Channel profile comes from Trevor's `Template_Plate` (wide entry zone plus about 40 mm lock zone). Each insert has its own drop-in window (20 mm) plus lock zone; inserts are 76.2 mm (3 holes) apart so the two lock zones do not overlap. Upper insert drops in from the back, then push the plate down to lock.
 - Tool mount: Assembly 1 shaft, no gussets, flared collar at the base. Cradle: Battery2 mesh tilted about 9 deg more, gusset ribs that follow its underside.
 - Not verified: window/lock fit on a real insert. Print a short test piece of one channel first. Shaft and cradle are still the original meshes (repaired), only the base is parametric.
+
+## v3 (2026-12-10): fit verified against the real folded insert
+- Fold confirmed by Trevor: left half rotated 180 deg about the centre hinge onto the right half (`mockups/show_insert.py`). Folded insert is ~6.2 mm wide; ridge ~36 mm long; it sits in the channel at tx=-3.1 (centred), engagement depth tz about -3.0 to -3.5 (peak z ~7.2).
+- v2 was wrong in two ways: 20 mm windows (too short for a 36 mm ridge) and a 6.7 mm roof (0.5 mm too shallow vs Template_Plate). v3 fixes both: roof 7.5 mm (plate 9 mm, 1.5 mm skin), 40 mm window.
+- Layout: lower insert enters the open bottom end; upper insert drops into a 40 mm window then both slide 40 mm to lock. Needs inserts 4 holes (101.6 mm) apart (min ~86). Plate 36 x 158.6 x 9 mm.
+- Verified by sliding the folded insert mesh through both channels (`pose_search.py`, `depth_profile.py`): no interference over the full travel, same engagement depth as the donor plate. See `fit_check_v3.png`.
+- Still untested in plastic: friction/retention of the lock. Print one channel section first.
