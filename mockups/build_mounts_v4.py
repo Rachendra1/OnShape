@@ -86,7 +86,7 @@ def shaft_variant(add_deg,flip):
     return s.union(col,engine=E)
 os.makedirs('tool_variants',exist_ok=True)
 for flip in (False,True):
-    for add in (0,3,6,9):
+    for add in (0,):   # 11/14/17 deg dropped (Trevor 2026-12-11: brace solves it)
         nm=f"tool_variants/tool_mount_v4_{round(8+add)}deg{'_flipped' if flip else ''}.stl"
         finish(plate.union(shaft_variant(add,flip),engine=E),nm)
 # ---------------- battery cradle ----------------
@@ -114,3 +114,23 @@ def test_piece(cav,y_lo,y_hi,name):
 cA=cavities[0]; cB=cavities[1]
 test_piece(cA,0.0,sA+11+8,'test_piece_A_open_end_v4.stl')       # open bottom end + lock zone (about 57 mm)
 test_piece(cB,sB-29-WIN-6,sB+11+8,'test_piece_B_window_v4.stl')  # drop-in window + lock zone (about 91 mm)
+# ---------------- braced 8 deg tool mount (Trevor 2026-12-11) ----------------
+# The tool's foot (same footprint as the battery top) sits perpendicular to the shaft, so at 8 deg it
+# lifts away from the plate further down. This block's top follows that foot plane, extrapolated down
+# to the bottom end of the plate, so the tool body rests on it.
+BR_Y0, BR_Y1 = 0.0, 55.0     # block span up the plate (bottom end of plate to 55 mm)
+BR_CLR = 0.5                 # gap under the foot plane so the tool seats on the shaft first
+def braced_tool():
+    base=shaft_variant(0,False)
+    m=plate.union(base,engine=E)
+    c=[m.section(plane_origin=[0,0,z],plane_normal=[0,0,1]).centroid for z in (TH+5,TH+40)]
+    tan=(c[1][1]-c[0][1])/(c[1][2]-c[0][2])                     # shaft tilt (~8 deg)
+    sec=m.section(plane_origin=[0,0,TH+2.7],plane_normal=[0,0,1]); Py=sec.bounds[1][1]; Pz=TH+2.7  # upper edge of collar top
+    zf=lambda y: Pz+(Py-y)*tan-BR_CLR
+    prof=[(BR_Y0,TH-1.0),(BR_Y1,TH-1.0),(BR_Y1,zf(BR_Y1)),(BR_Y0,zf(BR_Y0))]
+    blk=(cq.Workplane('YZ').polyline(prof).close().extrude(W/2,both=True)
+         .edges('|X').fillet(2.0).faces('>X or <X').edges().fillet(1.5))
+    blk=cq_mesh(blk)
+    print('brace: tilt',round(np.degrees(np.arctan(tan)),1),'deg; top z at y=55:',round(zf(BR_Y1),1),' at y=0:',round(zf(BR_Y0),1))
+    return finish(m.union(blk,engine=E),'tool_variants/tool_mount_v4_8deg_braced.stl')
+braced_tool()
