@@ -123,12 +123,20 @@ test_piece(cB,sB-29-WIN-6,sB+11+8,'test_piece_B_window_v4.stl')  # drop-in windo
 TOWER, TIER_STEP = 43.7, 8.9
 BR_Y0, BR_Y1 = 0.0, 55.0     # block span up the plate (bottom end of plate to 55 mm; tool foot ends near y=34)
 BR_CLR = 0.5                 # gap under the foot plane so the tool seats on the shaft first
-def braced_tool():
-    base=shaft_variant(0,False)
-    m=plate.union(base,engine=E)
-    c=[m.section(plane_origin=[0,0,z],plane_normal=[0,0,1]).centroid for z in (TH+5,TH+40)]
+def braced_plate(zf):
+    """Plate and brace built as ONE solid with the same edge treatment all round, so the brace blends into the
+    plate (v1 of the brace was a separate block with its own fillets, which is why the bevels didn't line up)."""
+    prof=[(0,0),(Lp,0),(Lp,TH),(BR_Y1,TH),(BR_Y1,zf(BR_Y1)),(0,zf(0))]
+    b=cq.Workplane('YZ').polyline(prof).close().extrude(W/2,both=True)
+    b=b.edges('|Z').fillet(4.0)                                   # same rounded corners as the plate
+    b=b.edges(cq.selectors.BoxSelector((-W,BR_Y1-0.1,TH-0.1),(W,BR_Y1+0.1,TH+0.1))).fillet(3.0)   # cove where brace meets plate face
+    b=b.faces('<Z').edges().chamfer(1.0)                          # back edge chamfer as on the plate
+    return b.newObject([e for e in b.edges().vals() if e.Center().z>0.8]).fillet(1.6)   # 1.6 round on every front edge
+def braced_tool(add_deg=0.0,name='tool_variants/tool_mount_v4_8deg_braced.stl'):
+    sh=shaft_variant(add_deg,False)
+    c=[sh.section(plane_origin=[0,0,z],plane_normal=[0,0,1]).centroid for z in (TH+5,TH+40)]
     ax=(c[1]-c[0])/np.linalg.norm(c[1]-c[0])
-    V=m.vertices[m.vertices[:,2]>TH+3]; tip=(V@ax).max()
+    V=sh.vertices[sh.vertices[:,2]>TH+3]; tip=(V@ax).max()
     # The foot seats at battery depth (tier 2 = tip - 52.6) unless something stops it sooner. Tier 2 runs
     # 23.5 mm past the tower's round end, which is past the top of the plate, so the foot rim lands on the
     # plate's top front edge first. Take whichever stop is hit first (largest axial position).
@@ -136,10 +144,8 @@ def braced_tool():
     t2=max(t_depth,t_plate)-BR_CLR
     print('foot rim stop: battery depth',round(t_depth,1),' plate top edge',round(t_plate,1))
     zf=lambda y: (t2-y*ax[1])/ax[2]
-    prof=[(BR_Y0,TH-1.0),(BR_Y1,TH-1.0),(BR_Y1,zf(BR_Y1)),(BR_Y0,zf(BR_Y0))]
-    blk=(cq.Workplane('YZ').polyline(prof).close().extrude(W/2,both=True)
-         .edges('|X').fillet(2.0).faces('>X or <X').edges().fillet(1.5))
-    blk=cq_mesh(blk)
-    print('brace: tilt',round(np.degrees(np.arcsin(ax[1])),1),'deg; top z at y=55:',round(zf(BR_Y1),1),' at y=0:',round(zf(BR_Y0),1))
-    return finish(m.union(blk,engine=E),'tool_variants/tool_mount_v4_8deg_braced.stl')
+    bp=cq_mesh(braced_plate(zf)); bp.merge_vertices(); bp.update_faces(bp.nondegenerate_faces()); bp.fill_holes(); trimesh.repair.fix_normals(bp)
+    print('brace: tilt',round(np.degrees(np.arcsin(ax[1])),1),'deg; top z at y=55:',round(zf(BR_Y1),1),' at y=0:',round(zf(0),1))
+    return finish(bp.union(sh,engine=E),name)
 braced_tool()
+braced_tool(-4.0,'tool_variants/tool_mount_v4_4deg_braced.stl')   # Trevor 2026-12-11: try 4 deg with the brace
