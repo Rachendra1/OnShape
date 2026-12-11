@@ -115,22 +115,31 @@ cA=cavities[0]; cB=cavities[1]
 test_piece(cA,0.0,sA+11+8,'test_piece_A_open_end_v4.stl')       # open bottom end + lock zone (about 57 mm)
 test_piece(cB,sB-29-WIN-6,sB+11+8,'test_piece_B_window_v4.stl')  # drop-in window + lock zone (about 91 mm)
 # ---------------- braced 8 deg tool mount (Trevor 2026-12-11) ----------------
-# The tool's foot (same footprint as the battery top) sits perpendicular to the shaft, so at 8 deg it
-# lifts away from the plate further down. This block's top follows that foot plane, extrapolated down
-# to the bottom end of the plate, so the tool body rests on it.
-BR_Y0, BR_Y1 = 0.0, 55.0     # block span up the plate (bottom end of plate to 55 mm)
+# Battery geometry measured from Trevor's Ryobi_Single_Holder_vert_tools_2 / _with_logo holders:
+#   tower sticks up 43.7 mm above the raised platform (tier 1, 61.4 x 58.9, flush with the tower's round end);
+#   the battery-body top (tier 2, 74.6 wide) is 8.9 mm lower and runs 78.7 mm past the tower's flat end.
+# The tool's foot rim sits on tier 2, so the brace top follows that plane (square to the shaft), extended
+# down to the bottom end of the plate.
+TOWER, TIER_STEP = 43.7, 8.9
+BR_Y0, BR_Y1 = 0.0, 55.0     # block span up the plate (bottom end of plate to 55 mm; tool foot ends near y=34)
 BR_CLR = 0.5                 # gap under the foot plane so the tool seats on the shaft first
 def braced_tool():
     base=shaft_variant(0,False)
     m=plate.union(base,engine=E)
     c=[m.section(plane_origin=[0,0,z],plane_normal=[0,0,1]).centroid for z in (TH+5,TH+40)]
-    tan=(c[1][1]-c[0][1])/(c[1][2]-c[0][2])                     # shaft tilt (~8 deg)
-    sec=m.section(plane_origin=[0,0,TH+2.7],plane_normal=[0,0,1]); Py=sec.bounds[1][1]; Pz=TH+2.7  # upper edge of collar top
-    zf=lambda y: Pz+(Py-y)*tan-BR_CLR
+    ax=(c[1]-c[0])/np.linalg.norm(c[1]-c[0])
+    V=m.vertices[m.vertices[:,2]>TH+3]; tip=(V@ax).max()
+    # The foot seats at battery depth (tier 2 = tip - 52.6) unless something stops it sooner. Tier 2 runs
+    # 23.5 mm past the tower's round end, which is past the top of the plate, so the foot rim lands on the
+    # plate's top front edge first. Take whichever stop is hit first (largest axial position).
+    t_depth=tip-TOWER-TIER_STEP; t_plate=(plate.vertices[:,1:]@ax[1:]).max()
+    t2=max(t_depth,t_plate)-BR_CLR
+    print('foot rim stop: battery depth',round(t_depth,1),' plate top edge',round(t_plate,1))
+    zf=lambda y: (t2-y*ax[1])/ax[2]
     prof=[(BR_Y0,TH-1.0),(BR_Y1,TH-1.0),(BR_Y1,zf(BR_Y1)),(BR_Y0,zf(BR_Y0))]
     blk=(cq.Workplane('YZ').polyline(prof).close().extrude(W/2,both=True)
          .edges('|X').fillet(2.0).faces('>X or <X').edges().fillet(1.5))
     blk=cq_mesh(blk)
-    print('brace: tilt',round(np.degrees(np.arctan(tan)),1),'deg; top z at y=55:',round(zf(BR_Y1),1),' at y=0:',round(zf(BR_Y0),1))
+    print('brace: tilt',round(np.degrees(np.arcsin(ax[1])),1),'deg; top z at y=55:',round(zf(BR_Y1),1),' at y=0:',round(zf(BR_Y0),1))
     return finish(m.union(blk,engine=E),'tool_variants/tool_mount_v4_8deg_braced.stl')
 braced_tool()
